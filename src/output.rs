@@ -98,11 +98,7 @@ impl Output {
             } else {
                 println!(
                     "[{}]\t{}\t{}\t{} B\t[{}ms]",
-                    resp.status,
-                    resp.status_text,
-                    resp.url,
-                    resp.content_size,
-                    resp.elapsed_ms
+                    resp.status, resp.status_text, resp.url, resp.content_size, resp.elapsed_ms
                 );
             }
         }
@@ -156,10 +152,22 @@ impl Output {
         let mut csv = String::new();
         csv.push_str("input,url,status,lines,words,content-size,ms,content-type\n");
         for m in &self.matches {
-            let input_str: String = m.input.iter().map(|(k, v)| format!("{}={}", k, v)).collect::<Vec<_>>().join(",");
+            let input_str: String = m
+                .input
+                .iter()
+                .map(|(k, v)| format!("{}={}", k, v))
+                .collect::<Vec<_>>()
+                .join(",");
             csv.push_str(&format!(
                 "{},{},{},{},{},{},{},{}\n",
-                input_str, m.url, m.status, m.line_count, m.word_count, m.content_size, m.elapsed_ms, m.content_type
+                input_str,
+                m.url,
+                m.status,
+                m.line_count,
+                m.word_count,
+                m.content_size,
+                m.elapsed_ms,
+                m.content_type
             ));
         }
         csv

@@ -2,7 +2,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 /// Response data for matching/filtering.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Response {
     pub url: String,
     pub status: u16,
@@ -97,7 +97,10 @@ impl CodeMatcher {
             return None;
         }
         if s == "all" {
-            return Some(Self { codes: vec![], all: true });
+            return Some(Self {
+                codes: vec![],
+                all: true,
+            });
         }
         let mut codes = Vec::new();
         for part in s.split(',') {
@@ -197,7 +200,8 @@ impl CountMatcher {
             if part.contains('-') {
                 let range: Vec<&str> = part.split('-').collect();
                 if range.len() == 2 {
-                    if let (Ok(lo), Ok(hi)) = (range[0].parse::<usize>(), range[1].parse::<usize>()) {
+                    if let (Ok(lo), Ok(hi)) = (range[0].parse::<usize>(), range[1].parse::<usize>())
+                    {
                         counts.extend(lo..=hi);
                     }
                 }
@@ -229,9 +233,7 @@ impl RegexMatcher {
         if s.trim().is_empty() {
             return None;
         }
-        Regex::new(s.trim())
-            .ok()
-            .map(|re| Self { pattern: re })
+        Regex::new(s.trim()).ok().map(|re| Self { pattern: re })
     }
 
     pub fn matches(&self, body: &str) -> bool {
@@ -252,11 +254,17 @@ impl TimeMatcher {
     pub fn parse(s: &str) -> Option<Self> {
         let s = s.trim();
         if s.starts_with('>') {
-            let ms = s[1..].trim().parse::<u64>().ok()?;
-            Some(Self { threshold_ms: ms, greater_than: true })
+            let ms = s.trim_start_matches(">").trim().parse::<u64>().ok()?;
+            Some(Self {
+                threshold_ms: ms,
+                greater_than: true,
+            })
         } else if s.starts_with('<') {
-            let ms = s[1..].trim().parse::<u64>().ok()?;
-            Some(Self { threshold_ms: ms, greater_than: false })
+            let ms = s.trim_start_matches("<").trim().parse::<u64>().ok()?;
+            Some(Self {
+                threshold_ms: ms,
+                greater_than: false,
+            })
         } else {
             None
         }
@@ -353,12 +361,12 @@ pub fn build_matchers(
     match_mode: &str,
 ) -> Matchers {
     Matchers {
-        codes: match_codes.and_then(|s| CodeMatcher::parse(s)),
-        size: match_size.and_then(|s| SizeMatcher::parse(s)),
-        lines: match_lines.and_then(|s| CountMatcher::parse(s)),
-        words: match_words.and_then(|s| CountMatcher::parse(s)),
-        regex: match_regex.and_then(|s| RegexMatcher::parse(s)),
-        time: match_time.and_then(|s| TimeMatcher::parse(s)),
+        codes: match_codes.and_then(CodeMatcher::parse),
+        size: match_size.and_then(SizeMatcher::parse),
+        lines: match_lines.and_then(CountMatcher::parse),
+        words: match_words.and_then(CountMatcher::parse),
+        regex: match_regex.and_then(RegexMatcher::parse),
+        time: match_time.and_then(TimeMatcher::parse),
         mode: SetOperator::from(match_mode),
     }
 }
@@ -374,12 +382,12 @@ pub fn build_filters(
     filter_mode: &str,
 ) -> Filters {
     Filters {
-        codes: filter_codes.and_then(|s| CodeMatcher::parse(s)),
-        size: filter_size.and_then(|s| SizeMatcher::parse(s)),
-        lines: filter_lines.and_then(|s| CountMatcher::parse(s)),
-        words: filter_words.and_then(|s| CountMatcher::parse(s)),
-        regex: filter_regex.and_then(|s| RegexMatcher::parse(s)),
-        time: filter_time.and_then(|s| TimeMatcher::parse(s)),
+        codes: filter_codes.and_then(CodeMatcher::parse),
+        size: filter_size.and_then(SizeMatcher::parse),
+        lines: filter_lines.and_then(CountMatcher::parse),
+        words: filter_words.and_then(CountMatcher::parse),
+        regex: filter_regex.and_then(RegexMatcher::parse),
+        time: filter_time.and_then(TimeMatcher::parse),
         mode: SetOperator::from(filter_mode),
     }
 }
@@ -448,7 +456,10 @@ mod tests {
     fn test_matchers_or() {
         let mut m = Matchers::default();
         m.mode = SetOperator::Or;
-        m.codes = Some(CodeMatcher { codes: vec![404], all: false });
+        m.codes = Some(CodeMatcher {
+            codes: vec![404],
+            all: false,
+        });
         m.size = Some(SizeMatcher { sizes: vec![4242] });
 
         let resp = make_response(404, "short");
@@ -462,7 +473,10 @@ mod tests {
     fn test_matchers_and() {
         let mut m = Matchers::default();
         m.mode = SetOperator::And;
-        m.codes = Some(CodeMatcher { codes: vec![404], all: false });
+        m.codes = Some(CodeMatcher {
+            codes: vec![404],
+            all: false,
+        });
         m.size = Some(SizeMatcher { sizes: vec![4242] });
 
         let resp = make_response(404, "short");
@@ -472,7 +486,10 @@ mod tests {
     #[test]
     fn test_filters() {
         let f = Filters {
-            codes: Some(CodeMatcher { codes: vec![404], all: false }),
+            codes: Some(CodeMatcher {
+                codes: vec![404],
+                all: false,
+            }),
             ..Default::default()
         };
         let resp = make_response(404, "not found");

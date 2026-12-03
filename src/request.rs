@@ -7,6 +7,7 @@ use crate::matcher::Response;
 
 /// HTTP request builder with FUZZ substitution.
 #[derive(Clone)]
+#[allow(clippy::too_many_arguments)]
 pub struct HttpRequest {
     pub client: Client,
     pub base_url: String,
@@ -49,7 +50,10 @@ impl HttpRequest {
 
     /// Build a request from a test case (keyword -> value mapping).
     /// Substitutes FUZZ keywords in URL, headers, and data.
-    pub fn build(&self, test_case: &HashMap<String, String>) -> Result<(String, String, Vec<(String, String)>, Option<String>)> {
+    pub fn build(
+        &self,
+        test_case: &HashMap<String, String>,
+    ) -> Result<(String, String, Vec<(String, String)>, Option<String>)> {
         // Substitute URL
         let url = self.substitute(&self.base_url, test_case);
 
@@ -84,7 +88,13 @@ impl HttpRequest {
     }
 
     /// Execute the request and return the response.
-    pub async fn execute(&self, url: &str, method: &str, headers: &[(String, String)], data: &Option<String>) -> Result<Response> {
+    pub async fn execute(
+        &self,
+        url: &str,
+        method: &str,
+        headers: &[(String, String)],
+        data: &Option<String>,
+    ) -> Result<Response> {
         let start = std::time::Instant::now();
 
         let mut req = match method.to_uppercase().as_str() {
@@ -96,7 +106,10 @@ impl HttpRequest {
             "OPTIONS" => self.client.request(reqwest::Method::OPTIONS, url),
             "PATCH" => self.client.patch(url),
             "TRACE" => self.client.request(reqwest::Method::TRACE, url),
-            m => self.client.request(reqwest::Method::from_bytes(m.as_bytes()).unwrap_or(reqwest::Method::GET), url),
+            m => self.client.request(
+                reqwest::Method::from_bytes(m.as_bytes()).unwrap_or(reqwest::Method::GET),
+                url,
+            ),
         };
 
         for (name, value) in headers {
@@ -119,7 +132,11 @@ impl HttpRequest {
         let elapsed_ms = start.elapsed().as_millis() as u64;
 
         let status = response.status().as_u16();
-        let status_text = response.status().canonical_reason().unwrap_or("").to_string();
+        let status_text = response
+            .status()
+            .canonical_reason()
+            .unwrap_or("")
+            .to_string();
         let content_type = response
             .headers()
             .get("content-type")

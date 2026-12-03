@@ -26,10 +26,13 @@ pub enum OutputFormat {
 
 /// A fast web fuzzer written in Rust
 #[derive(Debug, Clone, Parser)]
-#[command(name = "ffuf-rust", version, about = "A fast web fuzzer written in Rust — inspired by ffuf")]
+#[command(
+    name = "ffuf-rust",
+    version,
+    about = "A fast web fuzzer written in Rust — inspired by ffuf"
+)]
 pub struct CliArgs {
     // === INPUT OPTIONS ===
-
     /// Wordlist file path and (optional) keyword separated by colon.
     /// eg. '/path/to/wordlist:KEYWORD'
     #[arg(short = 'w', long = "wordlist", value_name = "FILE:KEYWORD")]
@@ -76,7 +79,6 @@ pub struct CliArgs {
     pub request_proto: String,
 
     // === HTTP OPTIONS ===
-
     /// Target URL
     #[arg(short = 'u', long = "url", value_name = "URL")]
     pub url: String,
@@ -86,7 +88,12 @@ pub struct CliArgs {
     pub headers: Vec<String>,
 
     /// HTTP method to use
-    #[arg(short = 'X', long = "method", default_value = "GET", value_name = "METHOD")]
+    #[arg(
+        short = 'X',
+        long = "method",
+        default_value = "GET",
+        value_name = "METHOD"
+    )]
     pub method: String,
 
     /// POST data
@@ -134,7 +141,6 @@ pub struct CliArgs {
     pub proxy: Option<String>,
 
     // === RECURRENCE OPTIONS ===
-
     /// Scan recursively
     #[arg(long = "recursion")]
     pub recursion: bool,
@@ -144,11 +150,14 @@ pub struct CliArgs {
     pub recursion_depth: u32,
 
     /// Recursion strategy
-    #[arg(long = "recursion-strategy", default_value = "default", value_name = "STRATEGY")]
+    #[arg(
+        long = "recursion-strategy",
+        default_value = "default",
+        value_name = "STRATEGY"
+    )]
     pub recursion_strategy: RecursionStrategy,
 
     // === MATCHER OPTIONS ===
-
     /// Match HTTP status codes, or "all"
     #[arg(long = "match-code", value_name = "CODES")]
     pub match_codes: Option<String>,
@@ -178,7 +187,6 @@ pub struct CliArgs {
     pub match_mode: String,
 
     // === FILTER OPTIONS ===
-
     /// Filter HTTP status codes
     #[arg(long = "filter-code", value_name = "CODES")]
     pub filter_codes: Option<String>,
@@ -208,7 +216,6 @@ pub struct CliArgs {
     pub filter_mode: String,
 
     // === GENERAL OPTIONS ===
-
     /// Automatically calibrate filtering options
     #[arg(long = "auto-calibration")]
     pub auto_calibrate: bool,
@@ -222,7 +229,11 @@ pub struct CliArgs {
     pub auto_calib_host: bool,
 
     /// Auto-calibration keyword
-    #[arg(long = "auto-calib-keyword", default_value = "FUZZ", value_name = "KEYWORD")]
+    #[arg(
+        long = "auto-calib-keyword",
+        default_value = "FUZZ",
+        value_name = "KEYWORD"
+    )]
     pub auto_calib_keyword: String,
 
     /// Colorize output
@@ -270,7 +281,12 @@ pub struct CliArgs {
     pub stop_forbidden: bool,
 
     /// Number of concurrent threads
-    #[arg(short = 't', long = "threads", default_value = "40", value_name = "THREADS")]
+    #[arg(
+        short = 't',
+        long = "threads",
+        default_value = "40",
+        value_name = "THREADS"
+    )]
     pub threads: usize,
 
     /// Verbose output
@@ -282,7 +298,6 @@ pub struct CliArgs {
     pub version: bool,
 
     // === OUTPUT OPTIONS ===
-
     /// Write output to file
     #[arg(short = 'o', long = "output-file", value_name = "FILE")]
     pub output_file: Option<String>,

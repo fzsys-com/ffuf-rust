@@ -17,7 +17,10 @@ impl Wordlist {
     pub fn load(path: &str) -> Result<Self> {
         let (file_path, keyword) = if let Some(colon_idx) = path.rfind(':') {
             if colon_idx > 0 && Path::new(&path[..colon_idx]).exists() {
-                (path[..colon_idx].to_string(), path[colon_idx + 1..].to_string())
+                (
+                    path[..colon_idx].to_string(),
+                    path[colon_idx + 1..].to_string(),
+                )
             } else {
                 (path.to_string(), "FUZZ".to_string())
             }
@@ -221,8 +224,16 @@ mod tests {
 
     #[test]
     fn test_clusterbomb() {
-        let a = Wordlist { keyword: "A".into(), entries: vec!["a1".into(), "a2".into()], file_path: "a".into() };
-        let b = Wordlist { keyword: "B".into(), entries: vec!["b1".into()], file_path: "b".into() };
+        let a = Wordlist {
+            keyword: "A".into(),
+            entries: vec!["a1".into(), "a2".into()],
+            file_path: "a".into(),
+        };
+        let b = Wordlist {
+            keyword: "B".into(),
+            entries: vec!["b1".into()],
+            file_path: "b".into(),
+        };
         let cases = Wordlist::generate_test_cases(&[a, b], "clusterbomb").unwrap();
         assert_eq!(cases.len(), 2);
         assert_eq!(cases[0].get("A"), Some(&"a1".to_string()));
@@ -232,16 +243,32 @@ mod tests {
 
     #[test]
     fn test_pitchfork() {
-        let a = Wordlist { keyword: "A".into(), entries: vec!["a1".into(), "a2".into(), "a3".into()], file_path: "a".into() };
-        let b = Wordlist { keyword: "B".into(), entries: vec!["b1".into(), "b2".into()], file_path: "b".into() };
+        let a = Wordlist {
+            keyword: "A".into(),
+            entries: vec!["a1".into(), "a2".into(), "a3".into()],
+            file_path: "a".into(),
+        };
+        let b = Wordlist {
+            keyword: "B".into(),
+            entries: vec!["b1".into(), "b2".into()],
+            file_path: "b".into(),
+        };
         let cases = Wordlist::generate_test_cases(&[a, b], "pitchfork").unwrap();
         assert_eq!(cases.len(), 3);
     }
 
     #[test]
     fn test_sniper() {
-        let a = Wordlist { keyword: "A".into(), entries: vec!["a1".into(), "a2".into()], file_path: "a".into() };
-        let b = Wordlist { keyword: "B".into(), entries: vec!["b1".into(), "b2".into()], file_path: "b".into() };
+        let a = Wordlist {
+            keyword: "A".into(),
+            entries: vec!["a1".into(), "a2".into()],
+            file_path: "a".into(),
+        };
+        let b = Wordlist {
+            keyword: "B".into(),
+            entries: vec!["b1".into(), "b2".into()],
+            file_path: "b".into(),
+        };
         let cases = Wordlist::generate_test_cases(&[a, b], "sniper").unwrap();
         assert_eq!(cases.len(), 4);
     }

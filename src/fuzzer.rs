@@ -34,12 +34,7 @@ impl Fuzzer {
 
         if args.proxy.is_some() {
             if let Some(ref proxy_url) = args.proxy {
-                let proxy = if proxy_url.starts_with("socks5") || proxy_url.starts_with("socks4") {
-                    reqwest::Proxy::all(proxy_url)
-                } else {
-                    reqwest::Proxy::all(proxy_url)
-                };
-                match proxy {
+                match reqwest::Proxy::all(proxy_url) {
                     Ok(p) => client_builder = client_builder.proxy(p),
                     Err(e) => anyhow::bail!("Invalid proxy: {}", e),
                 }
@@ -183,10 +178,9 @@ impl Fuzzer {
         // Progress bar
         let pb = ProgressBar::new(total as u64);
         pb.set_style(
-            ProgressStyle::with_template(
-                "{spinner:.green} {pos}/{len} [{elapsed}] {per_sec}/s"
-            )
-            .unwrap().progress_chars("#-")
+            ProgressStyle::with_template("{spinner:.green} {pos}/{len} [{elapsed}] {per_sec}/s")
+                .unwrap()
+                .progress_chars("#-"),
         );
 
         // Process test cases with concurrency
@@ -240,9 +234,7 @@ impl Fuzzer {
                     let a = Arc::clone(&args);
 
                     let handle = tokio::spawn(async move {
-                        Self::process_test_case_inner(
-                            &r, &m, &f, &o, &a, tc,
-                        ).await
+                        Self::process_test_case_inner(&r, &m, &f, &o, &a, tc).await
                     });
                     handles.push(handle);
                 }
@@ -256,7 +248,12 @@ impl Fuzzer {
             }
         }
 
-        pb.finish_with_message(format!("Done: {}/{} in {:?}", total, total, start.elapsed()));
+        pb.finish_with_message(format!(
+            "Done: {}/{} in {:?}",
+            total,
+            total,
+            start.elapsed()
+        ));
 
         // Print summary
         if !self.args.silent {
